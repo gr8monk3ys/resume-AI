@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./secrets/**)",
+      "Read(./.env.production)",
+      "Read(./.env.staging)",
+      "Read(./**/.env.production)",
+      "Read(./**/.env.staging)",
+      "Read(./.streamlit/secrets.toml)",
+      "Read(./deploy/ssl/**)",
+      "Read(./deploy/nginx/ssl/**)",
+      "Read(./frontend/e2e/.auth/**)"
+    ]
+  }
+}
