@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Fast gate that Claude Code runs before a session can finish: `make check`
+# minus the Next.js build (backend Black, isort, Pylint, mypy and pytest on the
+# mock LLM provider; frontend ESLint, typecheck, depcruise and vitest).
+# The full check before a PR is still `make check` (adds `bun run build`).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+(cd backend && uv sync --frozen --group dev)
+(cd frontend && bun install --frozen-lockfile)
+
+(cd backend && uv run black --check app/ tests/)
+(cd backend && uv run isort --check-only app/ tests/)
+(cd backend && uv run pylint app/ --fail-under=8.0)
+(cd frontend && bun run lint)
+(cd frontend && bun run typecheck)
+(cd backend && uv run mypy app --ignore-missing-imports)
+(cd backend && LLM_PROVIDER=mock TESTING=true DATABASE_URL=sqlite:///:memory: uv run pytest tests/ -q)
+(cd frontend && bun run depcruise)
+(cd frontend && bun run test:ci)
