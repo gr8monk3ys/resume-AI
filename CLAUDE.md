@@ -25,8 +25,7 @@ them every time, not only when one happens to trigger:
   Set up what is missing yourself; stop only for a credential, API key or device.
 - **Merging:** a green PR merges itself through the merge gate once
   `./scripts/verify` is green and the Claude review passed its head. Register
-  the repo in orchestrator's `repos.yml` with `allow_reviewed: true`. Never arm
-  GitHub's own auto-merge.
+  the repo in orchestrator's `repos.yml` with `allow_reviewed: true`.
 - **Secrets:** `.claude/settings.json` denies reading `.env` files and keys
   (examples and templates stay readable). Ask for a value; never work around
   the rule with a shell command.
