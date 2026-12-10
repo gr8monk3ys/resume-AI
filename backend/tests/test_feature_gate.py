@@ -11,6 +11,7 @@ Covers:
 
 import os
 import sys
+import time
 from datetime import date, datetime, timedelta, timezone
 from unittest.mock import patch
 
@@ -332,22 +333,55 @@ class TestSubscriptionEdgeCases:
 # ---------------------------------------------------------------------------
 
 
+@pytest.fixture
+def tz_off_utc_date(monkeypatch):
+    """Set the process TZ to one whose local date differs from the UTC date right now."""
+    # UTC-12 is a day behind before 12:00 UTC; UTC+14 is a day ahead from 10:00 UTC.
+    zone = "Etc/GMT+12" if datetime.now(timezone.utc).hour < 12 else "Etc/GMT-14"
+    monkeypatch.setenv("TZ", zone)
+    time.tzset()
+    assert date.today() != datetime.now(timezone.utc).date()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+class TestPeriodHelpersOffUtcHost:
+    """Periods are UTC whatever the host's TZ (issue #131: a Los Angeles host got a past reset)."""
+
+    def test_period_start_uses_utc_date(self, tz_off_utc_date):
+        utc_today = datetime.now(timezone.utc).date()
+        assert get_period_start("daily") == utc_today
+        assert get_period_start("weekly") == utc_today - timedelta(days=utc_today.weekday())
+        assert get_period_start("monthly") == utc_today.replace(day=1)
+
+    def test_period_reset_is_next_utc_boundary(self, tz_off_utc_date):
+        now = datetime.now(timezone.utc)
+        tomorrow = now.date() + timedelta(days=1)
+        assert get_period_reset("daily") == datetime(
+            tomorrow.year, tomorrow.month, tomorrow.day, tzinfo=timezone.utc
+        )
+        for period in ("daily", "weekly", "monthly"):
+            reset = get_period_reset(period)
+            assert now < reset <= now + timedelta(days=31), period
+
+
 class TestPeriodHelpers:
     def test_get_period_start_monthly(self):
         start = get_period_start("monthly")
-        today = date.today()
+        today = datetime.now(timezone.utc).date()
         assert start == date(today.year, today.month, 1)
 
     def test_get_period_start_weekly(self):
         start = get_period_start("weekly")
-        today = date.today()
+        today = datetime.now(timezone.utc).date()
         # Should be Monday of the current week
         expected = today - timedelta(days=today.weekday())
         assert start == expected
 
     def test_get_period_start_daily(self):
         start = get_period_start("daily")
-        assert start == date.today()
+        assert start == datetime.now(timezone.utc).date()
 
     def test_get_period_reset_monthly_is_future(self):
         reset = get_period_reset("monthly")
@@ -360,7 +394,7 @@ class TestPeriodHelpers:
     def test_get_period_reset_daily_is_next_day(self):
         """Daily reset is midnight UTC of the next day."""
         reset = get_period_reset("daily")
-        today = date.today()
+        today = datetime.now(timezone.utc).date()
         tomorrow = today + timedelta(days=1)
         expected = datetime(tomorrow.year, tomorrow.month, tomorrow.day, tzinfo=timezone.utc)
         assert reset == expected
