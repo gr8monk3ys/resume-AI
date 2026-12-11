@@ -50,7 +50,7 @@ def get_period_start(period: str) -> date:
     - ``"monthly"`` → first day of the current month
     - ``"total"``   → epoch date (2000-01-01) shared across all time
     """
-    today = date.today()
+    today = datetime.now(timezone.utc).date()
     if period == "daily":
         return today
     if period == "weekly":
@@ -72,7 +72,7 @@ def get_period_reset(period: str) -> datetime:
     - ``"monthly"`` → midnight UTC first day of next month
     - ``"total"``   → datetime.max (sentinel: never resets)
     """
-    today = date.today()
+    today = datetime.now(timezone.utc).date()
     if period == "daily":
         next_day = today + timedelta(days=1)
         return datetime(next_day.year, next_day.month, next_day.day, tzinfo=timezone.utc)
