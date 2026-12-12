@@ -19,6 +19,8 @@ honest than asking a model to guess a number.
 This runs locally. It is not deployed anywhere. `LLM_PROVIDER` defaults to `mock`, so
 everything works with no API key; set a provider in `.env` for real generations.
 
+Made by [Lorenzo Scaturchio](https://lscaturchio.xyz).
+
 ## Run
 
 Requires Python 3.11+, [uv](https://docs.astral.sh/uv/), and [Bun](https://bun.sh).
